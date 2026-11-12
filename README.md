@@ -1,127 +1,220 @@
 # Health Atlas
 
-Webapp in italiano per esplorare dati ufficiali di salute pubblica, sviluppata per il portfolio di Federico Santorsola. Health Atlas usa React, TypeScript, Vite e Recharts, con snapshot ufficiali, statistiche e confronto fra paesi.
+Public health data explorer built with **React, TypeScript and Vite**. Health Atlas brings historical COVID-19 reports, diabetes prevalence and tuberculosis incidence into one responsive interface, with transparent sources and reproducible local datasets.
 
-![Panoramica di Health Atlas](docs/screenshots/panoramica.png)
+Explore trends, compare countries and export the selected observations. The interface defaults to **English**, with an **Italian** language option. No account, API key or backend is required.
 
-## Funzionalità
+![Health Atlas overview](docs/screenshots/panoramica.png)
 
-- Panoramica e moduli COVID-19, diabete e tubercolosi.
-- Esplorazione per indicatore, paese e periodo; confronto dello stesso indicatore fra massimo quattro paesi.
-- Grafici con tooltip, legenda, unità e navigazione da tastiera; tabella completa paginata con limiti di incertezza.
-- COVID: cumulativi, differenze giornaliere, settimane da lunedì, media mobile a sette giorni. Rettifiche negative conservate e segnalate.
-- CSV di tutte le righe selezionate, inclusi dati mancanti, incertezza, fonte, unità e dimensioni.
-- Filtri nell’URL, pulsante Condividi, cronologia del browser e preferiti in localStorage (massimo 20, senza account).
-- Fonti e metodologia, stati di caricamento, errore con riprova, nessun risultato e dati parziali.
-- Layout responsive, focus visibile e tabella come alternativa accessibile ai grafici.
+## Project overview
 
-Non sono previsti account, backend, mappe, previsioni o aggiornamenti in tempo reale.
+Health Atlas provides three complementary ways to explore public health:
 
-## Avvio
+- **COVID-19** — confirmed cases and reported deaths from the completed JHU CSSE historical archive;
+- **Diabetes** — WHO age-standardised prevalence estimates for adults aged 18 and over;
+- **Tuberculosis** — WHO estimated incidence rates per 100,000 people.
 
-Requisiti: **Node.js 22.22.1 o successivo**, npm; **Python 3.10+** per i test di acquisizione e l’aggiornamento dei dati. Per aggiornare serve anche curl e accesso Internet. Non servono credenziali.
+The application includes:
 
-```sh
+- disease, indicator, country and time-period filters;
+- comparisons of the same indicator across up to four countries;
+- interactive charts with tooltips, legends, explicit units and keyboard navigation;
+- a paginated data table with uncertainty bounds and missing-value labels;
+- CSV downloads containing every selected observation, source metadata and units;
+- shareable URLs that preserve filters and language;
+- browser-local favourites, with no registration;
+- English and Italian interfaces, with a language selector and a saved preference;
+- a sources and methodology page documenting definitions, transformations and limitations;
+- responsive layouts, visible keyboard focus and loading, error, empty and partial-data states.
+
+For COVID-19, the explorer supports cumulative totals, daily differences, weekly totals and a seven-day moving average. Negative reporting revisions remain visible in the data and calculations.
+
+## Interface previews
+
+### Compare countries
+
+![Tuberculosis incidence compared across four countries](docs/screenshots/confronto.png)
+
+### Mobile explorer
+
+<p align="center">
+  <img src="docs/screenshots/mobile.png" alt="Health Atlas explorer on a mobile viewport" width="340" />
+</p>
+
+The screenshots show the running application with the included official datasets.
+
+## Technology and architecture
+
+| Area                   | Technology                          | Responsibility                                             |
+| ---------------------- | ----------------------------------- | ---------------------------------------------------------- |
+| Interface              | React 18, TypeScript                | Navigation, filters, favourites and bilingual presentation |
+| Charts                 | Recharts                            | Interactive time series and country comparisons            |
+| Build                  | Vite                                | Local development and static production output             |
+| Data pipeline          | Python standard library, curl       | Acquisition, validation and normalisation                  |
+| Verification           | Vitest, Python unittest, Playwright | Statistical, data, URL, export and browser checks          |
+| Continuous integration | GitHub Actions                      | Clean installation, typecheck, lint, tests and build       |
+
+```text
+Official JHU / WHO sources
+          │ dataset update script
+          ▼
+Validated JSON snapshots + source manifest
+          │ bundled with the static site
+          ▼
+React explorer ── filters and statistical transformations
+          │
+          ├── charts and accessible tables
+          ├── country comparisons and CSV export
+          └── shareable URLs and local favourites
+```
+
+The browser reads datasets from the same static host as the application. It does not contact JHU or WHO during normal use. Dataset acquisition is separate from interface rendering and statistical calculations.
+
+## Requirements
+
+- **Node.js 22.22.1 or newer** and npm; `.nvmrc` specifies the tested Node version.
+- **Python 3.10 or newer** for data-pipeline tests and dataset updates.
+- Internet access for the initial dependency installation.
+- **curl** and internet access when updating the official datasets.
+
+The normal application startup and production build use the datasets already committed to the repository. No credentials or secret environment variables are needed.
+
+## Run locally
+
+From the project directory:
+
+```bash
 npm ci
 npm run dev
 ```
 
-Aprire **http://localhost:3016**. Se la porta è occupata Vite stampa quella alternativa; si può scegliere con `npm run dev -- --port 3020`.
+Open [http://localhost:3016](http://localhost:3016). If that port is occupied, Vite prints an alternative. To choose a port explicitly:
 
-```sh
-npm run typecheck
-npm run lint
-npm test
+```bash
+npm run dev -- --port 3020
+```
+
+Use the language selector in the header to switch between **English** and **Italiano**. The preference is saved locally; an explicit `lang=en` or `lang=it` URL parameter takes precedence when opening a shared view.
+
+## Try the complete workflow
+
+1. Open **Explore** and select one of the three disease modules.
+2. Choose an indicator, country and time period.
+3. For COVID-19, switch between cumulative totals, new reports, weekly totals and the moving average.
+4. Open **Compare** and select up to four countries.
+5. Read exact observations and uncertainty bounds in the table, or download them using **Export CSV**.
+6. Use **Share** to copy the current view, or **Save view** to keep it on this device.
+7. Open **Sources and methodology** to inspect definitions, coverage and limitations.
+
+## Included datasets
+
+| Module       | Official indicator                             | Observation period     | Unit and population                                                |
+| ------------ | ---------------------------------------------- | ---------------------- | ------------------------------------------------------------------ |
+| COVID-19     | JHU CSSE global confirmed / deaths time series | 22 Jan 2020–9 Mar 2023 | Cumulative reports; all ages and sexes                             |
+| Diabetes     | WHO GHO `NCD_DIABETES_PREVALENCE_AGESTD`       | 1990–2022              | % of adults aged 18+, both sexes, age-standardised                 |
+| Tuberculosis | WHO GHO `MDG_0000000020`                       | 2000–2025              | Estimated cases per 100,000 people; all ages and sexes, crude rate |
+
+The included snapshots cover **12 countries**: Australia, Brazil, Canada, France, Germany, Italy, Japan, Portugal, South Africa, Spain, Sweden and the United States. They were retrieved on **12 November 2026** and occupy approximately **240 KB** of JSON. The retrieval date is separate from the observation dates.
+
+This is a selected common coverage, not a worldwide total. Missing observations remain missing, and country comparisons do not silently substitute a different year. Summary cards show the latest available observation within the selected period; annual prevalence values and rates are never added together.
+
+For definitions, uncertainty bounds, geographic differences and the complete update procedure, see [Data and methodology](docs/DATA.md).
+
+## Build and static hosting
+
+```bash
 npm run build
 npm run preview
 ```
 
-La build è in `dist/`. `preview` serve la build su http://localhost:3016 (fermare prima il server di sviluppo). Non aprire `index.html` con `file://`: i dataset JSON vengono serviti dallo stesso hosting dell’app.
+Stop the development server before starting the preview on the same port. The production output is in `dist/`; publish its contents to a static host. Open the application through HTTP rather than opening `index.html` with `file://`.
 
-### Test nel browser
+For GitHub Pages hosted under a repository path, set the base path at build time:
 
-Con la preview avviata, in un secondo terminale:
+```bash
+BASE_PATH=/health-atlas/ npm run build
+npm run preview -- --base=/health-atlas/
+```
 
-```sh
+The default base path is `/`, suitable for a root domain. Dataset requests respect the configured prefix. Navigation uses query parameters, so a server-side SPA route fallback is unnecessary.
+
+The CI workflow validates the project without deploying it. No live-demo URL is listed until a deployment exists.
+
+## Tests and checks
+
+```bash
+npm run typecheck
+npm run lint
+npm test
+npm run build
+```
+
+The unit tests cover normalisation, missing values, negative revisions, weekly aggregation, moving averages, time filters, dimensional consistency, CSV export and URL selections. Language tests cover English defaults, explicit language selection and locale-sensitive formatting.
+
+With the production preview running, execute the browser checks in another terminal:
+
+```bash
 npx playwright install chromium
 npm test -- --browser
 ```
 
-Lo script usa Google Chrome se presente in `/usr/bin/google-chrome`, altrimenti Chromium di Playwright. `CHROME_PATH` permette di specificare un eseguibile diverso; `APP_URL` permette di scegliere URL/porta/base path. Il test acquisisce screenshot reali in `docs/screenshots/`. `npm run test:browser` esegue solo la parte browser. `npm test -- --all --browser` esegue typecheck, lint, test, build e verifica browser in un unico comando (con preview già avviata).
+The browser script uses Google Chrome at `/usr/bin/google-chrome` when available, otherwise Playwright Chromium. `CHROME_PATH` selects a different executable and `APP_URL` selects the application URL. The script checks desktop and mobile flows and records real screenshots under `docs/screenshots/`.
 
-## Fonti e copertura inclusa
+`npm test -- --all --browser` runs typecheck, lint, unit tests, build and browser checks together, with the preview already running. See [Verification notes](docs/VERIFICATION.md) for results and limits.
 
-Acquisizione: **12 novembre 2026**, distinta dalle date delle osservazioni. Circa **240 KB di JSON complessivi**, senza richieste a servizi terzi durante l’uso.
+## Update the datasets
 
-| Modulo | Indicatore ufficiale | Periodo | Unità e dimensioni |
-| --- | --- | --- | --- |
-| COVID-19 | JHU CSSE: confirmed / deaths global time series | 22/01/2020–09/03/2023 | Segnalazioni cumulative; tutti i sessi e tutte le età |
-| Diabete | OMS GHO `NCD_DIABETES_PREVALENCE_AGESTD` | 1990–2022 | % adulti 18+, entrambi i sessi, standardizzazione per età OMS |
-| Tubercolosi | OMS GHO `MDG_0000000020` | 2000–2025 | Incidenza stimata per 100.000 abitanti, tutte le età, entrambi i sessi, tasso grezzo |
-
-Paesi: Australia, Brasile, Canada, Francia, Germania, Giappone, Italia, Portogallo, Spagna, Stati Uniti, Sudafrica e Svezia. La copertura è deliberatamente limitata a una selezione comune ai tre moduli; non è una stima mondiale. Tutti i nomi pubblicati hanno una corrispondenza esplicita ISO3 / italiano / JHU in `scripts/update_data.py`.
-
-Fonti e documentazione ufficiale consultate:
-
-- [JHU CSSE COVID-19 Data](https://github.com/CSSEGISandData/COVID-19), archivio concluso il 9 marzo 2023.
-- [OMS: definizione della prevalenza del diabete](https://www.who.int/data/gho/data/indicators/indicator-details/GHO/prevalence-of-diabetes-age-standardized), stime NCD-RisC; adulti con FPG ≥7 mmol/l, HbA1c ≥6,5% oppure terapia ipoglicemizzante.
-- [OMS: definizione dell’incidenza TB](https://www.who.int/data/gho/data/indicators/indicator-details/GHO/incidence-of-tuberculosis-(per-100-000-population-per-year)), nuovi episodi e recidive, incluse persone HIV-positive.
-- [API GHO OData](https://www.who.int/data/gho/info/gho-odata-api). Endpoint e SHA-256 delle risposte originali in `public/data/manifest.json`.
-
-### Limiti e metodi
-
-I mancanti restano `null`, distinti da zero. Gli anni mancanti restano sullo stesso asse temporale e non vengono sostituiti con altri anni. I limiti OMS sono conservati in tabella e CSV; il grafico visualizza la stima centrale, senza bande. Gli indicatori non sono direttamente intercambiabili: la prevalenza del diabete è standardizzata 18+, il tasso TB è grezzo e riguarda tutte le età. Nessun denominatore viene inventato.
-
-Le schede riportano l’ultima osservazione disponibile **entro il periodo selezionato**, con la sua data. Non vengono sommate prevalenze annuali. Per COVID la prima differenza è mancante, perché non esiste il cumulativo precedente nell’archivio. La media mobile richiede sette differenze complete e usa anche giorni precedenti l’inizio del filtro. Le settimane sommano le differenze dei soli giorni selezionati; ai bordi sono marcate parziali. L’etichetta è il lunedì della settimana e può precedere l’inizio del filtro. Le rettifiche negative non vengono azzerate e restano anche nelle somme e medie. Una settimana con un giorno mancante resta mancante.
-
-Le righe JHU sono aggregate secondo `Country/Region`, comprese eventuali aree associate a Francia e Australia. I confini non coincidono necessariamente con quelli OMS: non confrontare rapporti fra malattie usando questi totali. Navi, aggregati e territori elencati separatamente non sono presentati come paesi e non fanno parte di questa selezione. La vecchia scheda Guariti è eliminata.
-
-## Aggiornamento e riproducibilità
-
-```sh
+```bash
 npm run data:update
 npm test
 npm run build
 ```
 
-Lo script Python (sola libreria standard + curl) scarica le due serie JHU e i due endpoint GHO, seleziona i 12 paesi, verifica le dimensioni, scarta la fascia 30+ del diabete, conserva la fascia 18+ / entrambi i sessi e i limiti di incertezza. Rifiuta anni duplicati, paesi assenti, CSV troncati e risposte paginate non gestite. Non sostituisce una fonte non disponibile con dati sintetici. Gli snapshot correnti continuano a funzionare se le fonti sono irraggiungibili.
+The updater validates dimensions and country coverage before generating the snapshots. It records exact source URLs, original-response SHA-256 hashes, observation periods and the retrieval date in `public/data/manifest.json`. It never replaces an unavailable official source with synthetic data.
 
-Genera `public/data/{covid,diabetes,tb,manifest}.json` e `src/catalog.json` (catalogo compilato per validare URL e filtri). Il manifest registra URL esatti, hash SHA-256 delle risposte originali, data UTC di acquisizione e periodi effettivi. Nessun input originale voluminoso è versionato. Per ripetere la normalizzazione sugli stessi byte, conservare le risposte originali con i nomi `health-confirmed.csv`, `health-deaths.csv`, `health-diabetes-all.json`, `health-tb-all.json` e usare:
+Detailed replay instructions are available in [Data and methodology](docs/DATA.md#reproducing-the-transformation).
 
-```sh
-python3 scripts/update_data.py --input-dir /percorso/ai/download
+## Repository structure
+
+```text
+.
+├── src/
+│   ├── App.tsx                  Navigation, selections and data table
+│   ├── ChartPanel.tsx           Interactive chart and export controls
+│   ├── PeriodInput.tsx          Validated time-period input
+│   ├── Sources.tsx              Sources and methodology interface
+│   ├── model.ts                 Types and indicator metadata
+│   ├── data.ts                  Snapshot loading and structural validation
+│   ├── stats.ts                 Pure calculations, filters and CSV export
+│   ├── state.ts                 URL state and browser-local favourites
+│   ├── i18n.ts                  Language preference and locale helpers
+│   ├── translations.en.json     English translations for Italian source labels
+│   └── core.test.ts             Unit and snapshot checks
+├── public/data/                 Bundled official snapshots and manifest
+├── scripts/                     Dataset updater, Python tests and browser checks
+├── docs/
+│   ├── screenshots/             Real interface previews
+│   ├── DATA.md                  Data definitions and reproducibility
+│   └── VERIFICATION.md          Verification results and limitations
+├── .github/workflows/ci.yml     Automated project checks
+├── ATTRIBUTIONS.md              Dataset and dependency attribution
+└── README.md
 ```
 
-L’API OMS può revisionare retroattivamente le serie; gli hash permettono di distinguere gli aggiornamenti. La data di acquisizione viene aggiornata anche nei replay; i valori risultano identici a parità di input. Revisionare sempre i diff prima di committare nuovi dati. Per ampliare la copertura, modificare `COUNTRIES`, verificarne i confini e rieseguire acquisizione e test.
+Dependencies, IDE settings, secrets and generated build output are excluded from version control. The lockfile fixes the installed dependency versions. A `minimatch >=11.0.1` override addresses an advisory in development tooling; compatibility is covered by lint and tests.
 
-## Architettura
+## Design scope
 
-- `scripts/update_data.py`: acquisizione, validazione dimensionale e normalizzazione; test Python dedicati.
-- `src/model.ts`: tipi, indicatori e metadati in italiano.
-- `src/data.ts`: caricamento locale e verifica della struttura degli snapshot.
-- `src/stats.ts`: differenze, settimane, medie, filtri e CSV; funzioni pure.
-- `src/state.ts`: filtri, URL validati e preferiti locali.
-- `src/ChartPanel.tsx`, `PeriodInput.tsx`, `Sources.tsx`: grafico, input temporali e metodologia; `App.tsx` compone i percorsi e la tabella.
-- `src/core.test.ts`, `scripts/test_update_data.py`: test su mancanti, trasformazioni, dimensioni, CSV, URL e snapshot reali.
-- `scripts/browser-check.mjs`: verifica dei percorsi desktop e mobile con Playwright.
+Health Atlas is a portfolio project for exploring public health evidence. Its snapshots are historical observations and estimates, not live surveillance data. The chart shows central estimates; uncertainty bounds are available in the table and CSV.
 
-Scelte verificate sulla documentazione ufficiale di [React TypeScript](https://react.dev/learn/typescript), [Vite](https://vite.dev/guide/static-deploy.html), [Recharts](https://recharts.github.io/en-US/examples/SimpleLineChart/), [Vitest](https://vitest.dev/guide/) ed [ESLint](https://eslint.org/docs/latest/use/getting-started). Il lockfile fissa le versioni effettive. L’override `minimatch >=11.0.1` corregge un advisory nelle dipendenze degli strumenti; lint e test ne verificano la compatibilità.
+It does not include accounts, authentication, a database, machine-learning forecasts, notifications or a complex backend. Favourites stay on the current browser and device. The project is not intended for clinical decisions.
 
-## Hosting statico e GitHub Pages
+## Attribution and licensing
 
-Pubblicare il contenuto di `dist/`. Non serve un server applicativo: i percorsi sono parametri della query, quindi non è necessario un fallback per rotte SPA. Per un repository GitHub Pages pubblicato sotto `/nome-repository/`:
+See [ATTRIBUTIONS.md](ATTRIBUTIONS.md) for JHU CC BY 4.0 attribution, WHO/NCD-RisC data conditions and dependency rights. Dataset licences remain separate from the application code. No project-wide open-source licence has been selected for the application code.
 
-```sh
-BASE_PATH=/nome-repository/ npm run build
-npm run preview
-```
+Health Atlas is not affiliated with or endorsed by WHO or Johns Hopkins University.
 
-Per un dominio alla radice usare il valore predefinito `/`. `BASE_PATH` viene letto durante la build; anche le richieste ai dataset rispettano questo prefisso. La CI `.github/workflows/ci.yml` esegue installazione pulita, typecheck, lint, test e build, senza pubblicare. Nessun repository remoto, push o deploy fa parte di questa consegna.
+## Author
 
-## Verifiche della release
-
-I risultati e i limiti della verifica sono registrati in [docs/VERIFICATION.md](docs/VERIFICATION.md). Screenshot reali: [panoramica](docs/screenshots/panoramica.png), [confronto desktop](docs/screenshots/confronto.png), [esplora da mobile](docs/screenshots/mobile.png).
-
-## Attribuzioni e licenze
-
-Vedere [ATTRIBUTIONS.md](ATTRIBUTIONS.md): JHU CC BY 4.0, attribuzioni OMS/NCD-RisC e paesi fornitori, condizioni OMS e diritti delle dipendenze. Il repository non concede automaticamente una licenza di riuso sul codice applicativo; le licenze dei dati e delle dipendenze restano separate. Health Atlas è un progetto educativo di salute pubblica, senza affiliazione OMS o JHU; non è uno strumento clinico.
+[Federico Santorsola](https://github.com/Frero0)

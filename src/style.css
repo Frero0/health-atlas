@@ -1131,4 +1131,82 @@ footer > div {
   font-size: 10px;
 }
 
-@media(max-width:380px){.disease-tabs{gap:15px}.disease-tabs button{font-size:12px}.disease-tabs span{display:none}.chart-heading{flex-wrap:wrap}.country-checks{gap:10px}.pagination>div{flex-wrap:wrap}}
+@media (max-width: 380px) {
+  .disease-tabs {
+    gap: 15px;
+  }
+  .disease-tabs button {
+    font-size: 12px;
+  }
+  .disease-tabs span {
+    display: none;
+  }
+  .chart-heading {
+    flex-wrap: wrap;
+  }
+  .country-checks {
+    gap: 10px;
+  }
+  .pagination > div {
+    flex-wrap: wrap;
+  }
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+.language-select {
+  margin-left: auto;
+  flex-shrink: 0;
+}
+.language-select select {
+  width: 98px;
+  min-height: 34px;
+  font-size: 12px;
+  background: white;
+}
+.header-note {
+  margin-left: 0;
+}
+.header-inner {
+  gap: 28px;
+}
+@media (max-width: 760px) {
+  .header-inner {
+    position: relative;
+    gap: 16px;
+  }
+  .language-select {
+    position: absolute;
+    right: 20px;
+    top: 20px;
+  }
+  .language-select select {
+    width: 92px;
+  }
+  .disease-tabs {
+    gap: 17px;
+  }
+  .disease-tabs button {
+    font-size: 12px;
+  }
+  .disease-tabs span {
+    font-size: 8px;
+  }
+  .filters > label {
+    min-width: 0;
+  }
+}
+@media (max-width: 380px) {
+  .disease-tabs {
+    gap: 15px;
+  }
+}

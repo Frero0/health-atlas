@@ -1,3 +1,4 @@
+import { t, locale } from "./i18n";
 import { serialize } from "./state";
 import { ArrowDownToLine } from "lucide-react";
 import {
@@ -44,38 +45,44 @@ export default function ChartPanel({
       <div className="chart-heading">
         <div>
           <div className="eyebrow">
-            {s.disease === "covid" ? modeLabels[s.mode] : "SERIE ANNUALE"}
+            {s.disease === "covid" ? t(modeLabels[s.mode]) : t("SERIE ANNUALE")}
           </div>
-          <h2>{indicator.name}</h2>
+          <h2>{t(indicator.name)}</h2>
           <p>
-            {indicator.unit} · {formatDate(s.start)} — {formatDate(s.end)}
+            {t(indicator.unit)} · {formatDate(s.start)} — {formatDate(s.end)}
           </p>
         </div>
         <button onClick={download}>
           <ArrowDownToLine size={16} />
-          Esporta CSV
+          {t("Esporta CSV")}
         </button>
       </div>
       {missing && (
         <p className="warning">
-          Dati parziali: i valori mancanti restano vuoti, senza interpolazione.
+          {t(
+            "Dati parziali: i valori mancanti restano vuoti, senza interpolazione.",
+          )}
         </p>
       )}
       {corrections && (
         <p className="warning">
-          Rettifiche negative presenti: conservate nei valori e nelle
-          elaborazioni.
+          {t(
+            "Rettifiche negative presenti: conservate nei valori e nelle elaborazioni.",
+          )}
         </p>
       )}
       {!rows.length ||
       series.every((c) => c.points.every((p) => p.value == null)) ? (
         <div className="empty">
-          Nessun risultato per questo intervallo. Modifica i filtri.
+          {t("Nessun risultato per questo intervallo. Modifica i filtri.")}
         </div>
       ) : (
         <div
           className="chart"
-          aria-label={`Grafico ${indicator.name}. Alternativa accessibile nella tabella seguente.`}
+          aria-label={t(
+            "Grafico {0}. Alternativa accessibile nella tabella seguente.",
+            indicator.name,
+          )}
         >
           <ResponsiveContainer width="100%" height="100%" minWidth={0}>
             <LineChart
@@ -93,7 +100,8 @@ export default function ChartPanel({
                 tickFormatter={(v) =>
                   String(v).length === 4
                     ? String(v)
-                    : new Date(String(v)).toLocaleDateString("it-IT", {
+                    : new Date(String(v)).toLocaleDateString(locale(), {
+                        timeZone: "UTC",
                         month: "short",
                         year: "2-digit",
                       })
@@ -106,7 +114,7 @@ export default function ChartPanel({
               <YAxis
                 width={62}
                 tickFormatter={(v) =>
-                  new Intl.NumberFormat("it-IT", {
+                  new Intl.NumberFormat(locale(), {
                     notation: "compact",
                     maximumFractionDigits: 1,
                   }).format(v)
@@ -119,7 +127,7 @@ export default function ChartPanel({
               <Tooltip
                 labelFormatter={(v) => formatDate(String(v))}
                 formatter={(v, name) => [
-                  `${formatValue(Number(v))} ${indicator.unit}`,
+                  `${formatValue(Number(v))} ${t(indicator.unit)}`,
                   name,
                 ]}
                 contentStyle={{
@@ -132,7 +140,7 @@ export default function ChartPanel({
               {series.map((c, i) => (
                 <Line
                   key={c.id}
-                  name={c.name}
+                  name={t(c.name)}
                   type="linear"
                   dataKey={c.id}
                   stroke={colors[i]}
@@ -148,7 +156,10 @@ export default function ChartPanel({
         </div>
       )}
       <div className="chart-footer">
-        <span>Fonte: {indicator.source}</span>
+        <span>
+          {t("Fonte: ")}
+          {t(indicator.source)}
+        </span>
         <a
           href={serialize({ ...s, page: "sources" })}
           onClick={(e) => {
@@ -156,7 +167,7 @@ export default function ChartPanel({
             update({ ...s, page: "sources" });
           }}
         >
-          Definizione e limiti ↗
+          {t("Definizione e limiti ↗")}
         </a>
       </div>
     </section>

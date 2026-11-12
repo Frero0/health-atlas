@@ -1,23 +1,27 @@
-# Attribuzioni dei dati e delle dipendenze
+# Dataset and dependency attribution
 
-## Dati JHU
+## JHU data
 
-COVID-19 Data Repository by the Center for Systems Science and Engineering (CSSE) at Johns Hopkins University. Copyright Johns Hopkins University 2020. [Archivio e condizioni CC BY 4.0](https://github.com/CSSEGISandData/COVID-19#terms-of-use).
+COVID-19 Data Repository by the Center for Systems Science and Engineering (CSSE) at Johns Hopkins University. Copyright Johns Hopkins University 2020. [Repository and CC BY 4.0 terms](https://github.com/CSSEGISandData/COVID-19#terms-of-use).
 
 Dong E, Du H, Gardner L. An interactive web-based dashboard to track COVID-19 in real time. Lancet Infect Dis. 2020;20(5):533–534. DOI: 10.1016/S1473-3099(20)30120-1.
 
-Adattamenti: selezione di 12 paesi, somma delle province per Country/Region, nomi italiani, normalizzazione JSON; differenze, somme settimanali e medie mobili calcolate dall’app, con rettifiche conservate.
+Adaptations: selection of 12 countries, aggregation of provincial rows by Country/Region, localised display labels and JSON normalisation. Differences, weekly totals and moving averages are calculated by the application, retaining negative revisions.
 
-## Dati OMS
+## WHO data
 
-World Health Organization, Global Health Observatory, *Prevalence of diabetes, age-standardized* (`NCD_DIABETES_PREVALENCE_AGESTD`, NCD-RisC) e *Incidence of tuberculosis (per 100 000 population per year)* (`MDG_0000000020`). Consultati il 12 novembre 2026. Si riconoscono i paesi fornitori dei dati di base: Australia, Brasile, Canada, Francia, Germania, Giappone, Italia, Portogallo, Spagna, Stati Uniti, Sudafrica, Svezia.
+World Health Organization, Global Health Observatory, _Prevalence of diabetes, age-standardized_ (`NCD_DIABETES_PREVALENCE_AGESTD`, NCD-RisC) and _Incidence of tuberculosis (per 100 000 population per year)_ (`MDG_0000000020`). Retrieved on 12 November 2026.
 
-[Metadati diabete](https://www.who.int/data/gho/data/indicators/indicator-details/GHO/prevalence-of-diabetes-age-standardized), [metadati TB](https://www.who.int/data/gho/data/indicators/indicator-details/GHO/incidence-of-tuberculosis-(per-100-000-population-per-year)), [condizioni dati OMS](https://data.who.int/about/data/terms-and-conditions), [condizioni storiche GHO](https://www.who.int/about/policies/publishing/data-policy/terms-and-conditions).
+We acknowledge the countries supplying the underlying data: Australia, Brazil, Canada, France, Germany, Italy, Japan, Portugal, South Africa, Spain, Sweden and the United States.
 
-La policy data.who.int prevede CC BY 4.0 con termini aggiuntivi, salvo componenti di terzi; i termini storici GHO consentono l’uso per salute pubblica e contengono restrizioni ulteriori. Health Atlas è un esploratore educativo di salute pubblica: non vende dati e non implica affiliazione o approvazione OMS. Non usa il logo OMS. Prima di riutilizzare questi dati in prodotti commerciali verificare le condizioni specifiche del canale e dei contributori, incluso NCD-RisC.
+[Diabetes metadata](https://www.who.int/data/gho/data/indicators/indicator-details/GHO/prevalence-of-diabetes-age-standardized), [TB metadata](<https://www.who.int/data/gho/data/indicators/indicator-details/GHO/incidence-of-tuberculosis-(per-100-000-population-per-year)>), [WHO dataset terms](https://data.who.int/about/data/terms-and-conditions), [historical GHO terms](https://www.who.int/about/policies/publishing/data-policy/terms-and-conditions).
 
-Adattamenti: sola selezione di paesi e dimensioni, rinomina dei campi, traduzione delle etichette e conversione JSON. Stime e limiti di incertezza conservati senza ricalcoli. Gli hash delle risposte originali e gli endpoint esatti sono in `public/data/manifest.json`.
+The data.who.int policy provides CC BY 4.0 with additional terms, except for third-party components. Historical GHO terms permit public health use and contain additional restrictions. Health Atlas is an educational public health explorer: it does not sell datasets, use the WHO emblem or imply WHO affiliation or endorsement. Check the conditions applicable to the specific data channel and contributors, including NCD-RisC, before commercial reuse.
 
-## Dipendenze
+Adaptations: country and dimension selection, field renaming, label translation and JSON conversion. Estimate values and uncertainty bounds are retained without recalculation. Original-response hashes and exact endpoints are recorded in `public/data/manifest.json`.
 
-React, Recharts, Lucide e gli strumenti di sviluppo conservano i rispettivi copyright e le licenze distribuite nei loro pacchetti. Consultare i file LICENSE dei pacchetti installati; queste attribuzioni non trasferiscono la titolarità di componenti terzi.
+## Dependencies
+
+React, Recharts, Lucide and the development tools retain their respective copyrights and package licences. Refer to the LICENSE files distributed with installed packages. These acknowledgements do not transfer ownership of third-party components.
+
+No project-wide open-source licence has been selected for the application code. Dataset and dependency licences remain separate.

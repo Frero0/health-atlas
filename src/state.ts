@@ -1,8 +1,10 @@
+import { preferredLanguage } from "./i18n";
 import { indicators, type Selection, type Disease } from "./model";
 import manifest from "./catalog.json";
 export const ranges = manifest.periods as Record<Disease, [string, string]>;
 export const countryIds = manifest.countries.map((c) => c.id);
 export const defaults: Selection = {
+  language: "en",
   page: "overview",
   disease: "diabetes",
   indicator: indicators.diabetes[0].id,
@@ -41,6 +43,12 @@ export function parseSelection(search: string): Selection {
   const page = q.get("page");
   const mode = q.get("mode");
   return {
+    language:
+      q.get("lang") === "it"
+        ? "it"
+        : q.get("lang") === "en"
+          ? "en"
+          : preferredLanguage(),
     disease,
     indicator,
     countries: countries.length ? countries : ["ITA"],
@@ -60,6 +68,7 @@ export function serialize(s: Selection) {
   return (
     "?" +
     new URLSearchParams({
+      lang: s.language,
       page: s.page,
       disease: s.disease,
       indicator: s.indicator,

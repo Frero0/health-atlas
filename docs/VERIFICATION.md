@@ -1,49 +1,59 @@
-# Verifica della release
+# Release verification
 
-## Dati e dipendenze
+## Data and dependencies
 
-- Endpoint JHU e GHO scaricati realmente, senza credenziali. Verificati i codici nel registro GHO: `TB_1` è copertura terapeutica ed è escluso; usato `MDG_0000000020` per l’incidenza. Selezionata la fascia 18+ del diabete, esclusa quella 30+.
-- Snapshot: 12 paesi, COVID 2020–2023, diabete 1990–2022, TB 2000–2025. Risposte originali identificate dagli hash nel manifest. Replay della normalizzazione verificato sugli originali scaricati.
-- Installazione pulita: `npm ci --offline` riuscita usando i pacchetti in cache; il lockfile è versionato. L’installazione normale richiede accesso al registro npm.
-- Installazione finale: zero vulnerabilità segnalate. L’advisory moderato di minimatch presente nella prima installazione è stato corretto con override a 11.0.1 o successiva. Non si considera un audit offline vuoto prova sufficiente: controllato anche il servizio advisories del registro npm.
+- Real JHU and GHO endpoints were downloaded without credentials. The GHO indicator registry was checked: `TB_1` is treatment coverage and was excluded; incidence uses `MDG_0000000020`. Diabetes selects adults 18+ and excludes the 30+ age group.
+- Snapshots cover 12 countries: COVID 2020–2023, diabetes 1990–2022 and TB 2000–2025. Original responses are identified by manifest hashes. Normalisation was replayed using the downloaded originals.
+- Clean installation with `npm ci --offline` succeeded using cached dependencies; the lockfile is committed. A first installation normally requires registry access.
+- The final dependency installation reported zero vulnerabilities. The initially reported moderate minimatch advisory was addressed using an override to 11.0.1 or newer. The npm advisory service was checked in addition to the offline audit.
 
-## Controlli automatici
+## Automated checks
 
-`npm test -- --all --browser` esegue nell’ordine typecheck, lint, test, build e verifica browser. Esito: tutti superati.
+`npm test -- --all --browser` runs typecheck, lint, unit tests, build and browser checks in sequence, with a preview server already running.
 
-- TypeScript strict: nessun errore.
-- ESLint: nessun errore.
-- Vitest: 13 test superati (mancanti, differenze, rettifiche, medie, settimane, filtri, URL, CSV, snapshot, intervalli, anni mancanti e struttura dati).
-- Python unittest: 3 test superati (mancanti/zero, dimensioni e duplicati, CSV e aggregazione provinciale).
-- Build Vite di produzione: riuscita. Circa 551 KB JavaScript, 166 KB gzip; circa 14 KB CSS, 4 KB gzip; circa 240 KB di dataset JSON. Nessuna chiave o servizio remoto richiesto dalla build.
+The release passes 18 Vitest tests and 3 Python unittest tests (21 in total). The verified statistical and data checks include:
 
-## Browser reale
+- TypeScript strict checking and ESLint;
+- missing values, daily differences, negative revisions and seven-day averages;
+- Monday-based weekly totals, partial weeks and inclusive time filters;
+- URL round trips, invalid selections and CSV quoting;
+- official snapshot structure, uncertainty bounds and dimensional consistency;
+- annual gaps retained on the correct year;
+- Python normalisation checks for missing values versus zero, dimensions, duplicates and provincial CSV aggregation.
 
-Chrome headless su Linux, Playwright, **build di produzione** servita da Vite preview. Viewport desktop 1440×1000, mobile 390×844 e verifica overflow a 320×750.
+The production build succeeds without contacting data providers. It contains approximately 566 KB of JavaScript (170 KB gzip), 15 KB of CSS (4 KB gzip) and 240 KB of JSON snapshots.
 
-Superati:
+## Browser verification
 
-1. Apertura panoramica e accesso ai moduli.
-2. Diabete: paese Francia, intervallo 2010–2020, scheda coerente con il 2020.
-3. CSV: download effettivo e lettura del file, paese, periodo e colonne di incertezza.
-4. Preferiti: salvataggio, persistenza dopo reload, ripristino dalla panoramica.
-5. Pulsante Condividi: copia effettiva negli appunti verificata. URL condivisibile: riapertura dopo reload e ripristino della selezione.
-6. COVID: cambio indicatore in decessi, cumulativi, giornalieri, settimane e media mobile.
-7. TB e confronto di quattro paesi; gli altri checkbox risultano disabilitati al limite.
-8. Fonti e metadati consultabili, inclusi i codici OMS.
-9. Navigazione con tastiera nel grafico e focus dei controlli.
-10. Nessun overflow della pagina a 390 px; confronto con quattro paesi anche a 320 px. Le tabelle ampie scorrono nel proprio contenitore.
-11. Ricaricamento con le fonti remote bloccate: nessuna richiesta a servizi esterni e dati correttamente disponibili.
-12. Nessun errore console, eccezione JavaScript o richiesta fallita nei percorsi ordinari di produzione.
-13. Nessun risultato verificato con la prima differenza COVID (non calcolabile).
-14. Errore verificato simulando un HTTP 503 sullo snapshot locale; pulsante Riprova verificato dopo ripristino del file. Si tratta esclusivamente di una simulazione nel test: nessun mock è distribuito nell’app.
+Chrome headless on Linux, controlled by Playwright, against a Vite production preview. Desktop viewport: 1440×1000. Mobile: 390×844, with additional overflow checks at 320×750.
 
-Screenshot reali nella cartella `screenshots/`, esaminati visivamente: panoramica, confronto e mobile.
+Verified flows:
 
-Anche l’intera suite browser è stata superata con una build aggiuntiva generata con `--base=/health-atlas/` e servita sotto tale prefisso per verificare l’hosting in sottocartella.
+1. Overview and access to all three modules.
+2. Diabetes filters: France, 2010–2020, with the summary card matching the selected final observation.
+3. Actual CSV download and file inspection, including country, period and uncertainty columns.
+4. Favourites: saving, persistence after reload and restoration from the overview.
+5. Share button: clipboard contents checked; reopening the URL restores the selection.
+6. COVID deaths with cumulative totals, daily reports, weekly totals and moving averages.
+7. TB comparison across four countries, with remaining country checkboxes disabled at the limit.
+8. Source definitions and WHO indicator identifiers.
+9. Keyboard focus and a visible chart tooltip after keyboard navigation.
+10. No page overflow at 390 px, or with four countries at 320 px; wide tables scroll within their own container.
+11. Reloading with remote official sources blocked: bundled data remains available without external requests.
+12. No console errors, JavaScript exceptions or failed requests in ordinary production flows.
+13. Empty state using the unavailable first COVID daily difference.
+14. Error and retry states using a simulated HTTP 503 for a local snapshot. This is a test-only simulation; no mock data is shipped.
 
-## Limiti della verifica
+The complete browser flow also passed under the `/health-atlas/` base path to check static hosting in a subdirectory. Real screenshots are stored under `screenshots/`.
 
-Il connettore Chrome DevTools non disponeva di un display; il browser collegato CUA non era disponibile. La verifica è stata comunque completata con Chrome headless locale tramite lo script di test. Nessun test su dispositivi fisici, Safari, Firefox o screen reader; il controllo da tastiera e la tabella non costituiscono una certificazione WCAG. Gli annullamenti intenzionali di React StrictMode in sviluppo non sono stati confusi con richieste fallite della produzione.
+## Language verification
 
-La CI è predisposta ma non è stata eseguita su GitHub: non è stato creato alcun repository remoto e non sono stati fatti push o deploy. Le condizioni e attribuzioni dei dataset sono documentate separatamente.
+The bilingual release adds checks for the English default, English/Italian switching, preference persistence, explicit language parameters in shared URLs, translated metadata and locale-sensitive dates and numbers. Browser checks retain the Italian regression flow and verify English views and exports separately.
+
+## Limits
+
+The Chrome DevTools connector had no display and the connected CUA browser was unavailable. Browser verification used local headless Chrome through the test script.
+
+Physical devices, Safari, Firefox and screen readers were not tested. Keyboard checks and the table alternative do not constitute WCAG certification. Intentional React StrictMode request cancellations in development were distinguished from production request failures.
+
+GitHub Actions is configured but has not been run remotely. No remote repository has been created and no push or deployment has been performed. Dataset attribution and conditions are documented separately.

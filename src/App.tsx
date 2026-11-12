@@ -1,3 +1,4 @@
+import { t, setLanguage, type Language } from "./i18n";
 import PeriodInput from "./PeriodInput";
 import { loadData } from "./data";
 import Sources from "./Sources";
@@ -44,7 +45,11 @@ const navigation: { id: Page; label: string }[] = [
   { id: "sources", label: "Fonti e metodologia" },
 ];
 export default function App() {
-  const [s, setS] = useState<Selection>(() => parseSelection(location.search));
+  const [s, setS] = useState<Selection>(() => {
+    const initial = parseSelection(location.search);
+    setLanguage(initial.language);
+    return initial;
+  });
   const [data, setData] = useState<Data | null>(null);
   const [error, setError] = useState("");
   const [retry, setRetry] = useState(0);
@@ -67,7 +72,11 @@ export default function App() {
     return () => abort.abort();
   }, [retry]);
   useEffect(() => {
-    const pop = () => setS(parseSelection(location.search));
+    const pop = () => {
+      const next = parseSelection(location.search);
+      setLanguage(next.language);
+      setS(next);
+    };
     addEventListener("popstate", pop);
     return () => removeEventListener("popstate", pop);
   }, []);
@@ -75,6 +84,7 @@ export default function App() {
     setTablePage(0);
   }, [s]);
   function update(next: Selection) {
+    setLanguage(next.language);
     setS(next);
     history.pushState(null, "", serialize(next));
     setNotice("");
@@ -89,30 +99,41 @@ export default function App() {
       setFavorites(next);
       setNotice(
         next.includes(url)
-          ? "Vista salvata nei preferiti su questo dispositivo."
-          : "Vista rimossa dai preferiti.",
+          ? t("Vista salvata nei preferiti su questo dispositivo.")
+          : t("Vista rimossa dai preferiti."),
       );
     } catch {
-      setNotice("Il browser non permette il salvataggio locale.");
+      setNotice(t("Il browser non permette il salvataggio locale."));
     }
   }
   async function share() {
     try {
       await navigator.clipboard.writeText(location.href);
-      setNotice("Link della vista copiato.");
+      setNotice(t("Link della vista copiato."));
     } catch {
       setNotice(
-        "Copia l’indirizzo dalla barra del browser per condividere questa vista.",
+        t(
+          "Copia l’indirizzo dalla barra del browser per condividere questa vista.",
+        ),
       );
     }
   }
-  const indicator = indicators[s.disease].find((i) => i.id === s.indicator)!;
+  const rawIndicator = indicators[s.disease].find((i) => i.id === s.indicator)!;
+  const indicator = {
+    ...rawIndicator,
+    name: t(rawIndicator.name),
+    unit: t(rawIndicator.unit),
+    dimensions: t(rawIndicator.dimensions),
+    nature: t(rawIndicator.nature),
+    frequency: t(rawIndicator.frequency),
+    source: t(rawIndicator.source),
+  };
   const selectedIds =
     s.page === "compare" ? s.countries : s.countries.slice(0, 1);
   const series = data
     ? selectedIds.map((id) => ({
         id,
-        name: data.manifest.countries.find((c) => c.id === id)!.name,
+        name: t(data.manifest.countries.find((c) => c.id === id)!.name),
         points: getSeries(data, s, id),
       }))
     : [];
@@ -142,13 +163,13 @@ export default function App() {
     a.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
     setNotice(
-      "CSV esportato con dati, unità, incertezza e attribuzione temporale.",
+      t("CSV esportato con dati, unità, incertezza e attribuzione temporale."),
     );
   }
   return (
     <>
       <a className="skip" href="#main">
-        Vai al contenuto
+        {t("Vai al contenuto")}
       </a>
       <header>
         <div className="header-inner">
@@ -165,7 +186,7 @@ export default function App() {
             </span>
             Health Atlas<span className="brand-dot">.</span>
           </a>
-          <nav aria-label="Navigazione principale">
+          <nav aria-label={t("Navigazione principale")}>
             {navigation.map((n) => (
               <a
                 key={n.id}
@@ -176,29 +197,45 @@ export default function App() {
                   update({ ...s, page: n.id });
                 }}
               >
-                {n.label}
+                {t(n.label)}
               </a>
             ))}
           </nav>
+          <label className="language-select">
+            <span className="sr-only">
+              {s.language === "en" ? "Language" : "Lingua"}
+            </span>
+            <select
+              aria-label={s.language === "en" ? "Language" : "Lingua"}
+              value={s.language}
+              onChange={(e) =>
+                update({ ...s, language: e.target.value as Language })
+              }
+            >
+              <option value="en">English</option>
+              <option value="it">Italiano</option>
+            </select>
+          </label>
           <span className="header-note">
-            <span className="live-dot" /> Dati ufficiali, accesso libero
+            <span className="live-dot" />
+            {t(" Dati ufficiali, accesso libero")}
           </span>
         </div>
       </header>
       <main id="main">
         <div className="breadcrumb">
           Health Atlas <ChevronRight size={13} />
-          <span>{navigation.find((n) => n.id === s.page)?.label}</span>
+          <span>{t(navigation.find((n) => n.id === s.page)!.label)}</span>
         </div>
         {!data && !error ? (
           <div className="empty" role="status">
-            Caricamento dei dataset inclusi…
+            {t("Caricamento dei dataset inclusi…")}
           </div>
         ) : error ? (
           <div className="empty" role="alert">
-            <h1>Dati non disponibili</h1>
-            <p>{error}</p>
-            <button onClick={() => setRetry(retry + 1)}>Riprova</button>
+            <h1>{t("Dati non disponibili")}</h1>
+            <p>{t(error)}</p>
+            <button onClick={() => setRetry(retry + 1)}>{t("Riprova")}</button>
           </div>
         ) : (
           data && (
@@ -208,47 +245,51 @@ export default function App() {
                   <div className="hero">
                     <div>
                       <div className="eyebrow">
-                        L’OSSERVATORIO DELLA SALUTE PUBBLICA
+                        {t("L’OSSERVATORIO DELLA SALUTE PUBBLICA")}
                       </div>
                       <h1>
-                        I dati di salute.
+                        {t("I dati di salute.")}
                         <br />
-                        <span>Una prospettiva più chiara.</span>
+                        <span>{t("Una prospettiva più chiara.")}</span>
                       </h1>
                       <p>
-                        Esplora le evidenze, leggi gli andamenti, confronta i
-                        paesi.
-                        <br className="desktop" /> Tre percorsi per comprendere
-                        la salute pubblica, con fonti trasparenti.
+                        {t(
+                          "Esplora le evidenze, leggi gli andamenti, confronta i paesi.",
+                        )}
+                        <br className="desktop" />
+                        {t(
+                          " Tre percorsi per comprendere la salute pubblica, con fonti trasparenti.",
+                        )}
                       </p>
                       <button
                         className="primary"
                         onClick={() => update({ ...s, page: "explore" })}
                       >
-                        Inizia a esplorare <ArrowRight size={17} />
+                        {t("Inizia a esplorare ")}
+                        <ArrowRight size={17} />
                       </button>
                     </div>
                     <div className="hero-facts">
                       <Globe2 size={34} strokeWidth={1.3} />
-                      <strong>12 paesi. Tre prospettive.</strong>
+                      <strong>{t("12 paesi. Tre prospettive.")}</strong>
                       <p>
-                        Serie storiche e stime ufficiali,
+                        {t("Serie storiche e stime ufficiali,")}
                         <br />
-                        raccolte in un unico spazio.
+                        {t("raccolte in un unico spazio.")}
                       </p>
                       <div>
                         <span>JHU CSSE</span>
-                        <span>OMS / WHO</span>
+                        <span>{t("OMS / WHO")}</span>
                       </div>
                     </div>
                   </div>
                   <div className="section-heading">
                     <div>
-                      <div className="eyebrow">ESPLORA PER TEMA</div>
-                      <h2>Un atlante, tre percorsi</h2>
+                      <div className="eyebrow">{t("ESPLORA PER TEMA")}</div>
+                      <h2>{t("Un atlante, tre percorsi")}</h2>
                     </div>
                     <span className="muted">
-                      Dati inclusi · nessun account richiesto
+                      {t("Dati inclusi · nessun account richiesto")}
                     </span>
                   </div>
                   <div className="module-grid">
@@ -277,22 +318,22 @@ export default function App() {
                           </span>
                           <span className="tag">
                             {d === "covid"
-                              ? "ARCHIVIO STORICO"
-                              : "STIME ANNUALI"}
+                              ? t("ARCHIVIO STORICO")
+                              : t("STIME ANNUALI")}
                           </span>
                         </div>
-                        <h3>{diseases[d].name}</h3>
-                        <p>{diseases[d].description}</p>
+                        <h3>{t(diseases[d].name)}</h3>
+                        <p>{t(diseases[d].description)}</p>
                         <div className="module-period">
                           {data.manifest.periods[d].map(formatDate).join(" — ")}
                         </div>
                         <div className="module-bottom">
                           <span>
                             {d === "covid"
-                              ? "Casi e decessi"
+                              ? t("Casi e decessi")
                               : d === "diabetes"
-                                ? "Prevalenza · adulti 18+"
-                                : "Incidenza · per 100.000 abitanti"}
+                                ? t("Prevalenza · adulti 18+")
+                                : t("Incidenza · per 100.000 abitanti")}
                           </span>
                           <MoveUpRight size={19} />
                         </div>
@@ -303,19 +344,22 @@ export default function App() {
                     <div>
                       <ShieldCheck />
                       <div>
-                        <h3>La fonte viene prima</h3>
+                        <h3>{t("La fonte viene prima")}</h3>
                         <p>
-                          Definizioni, dimensioni e limiti sempre consultabili.
+                          {t(
+                            "Definizioni, dimensioni e limiti sempre consultabili.",
+                          )}
                         </p>
                       </div>
                     </div>
                     <div>
                       <Database />
                       <div>
-                        <h3>Una demo riproducibile</h3>
+                        <h3>{t("Una demo riproducibile")}</h3>
                         <p>
-                          Snapshot inclusi, senza richieste alle fonti durante
-                          l’uso.
+                          {t(
+                            "Snapshot inclusi, senza richieste alle fonti durante l’uso.",
+                          )}
                         </p>
                       </div>
                     </div>
@@ -326,23 +370,27 @@ export default function App() {
                         update({ ...s, page: "sources" });
                       }}
                     >
-                      Leggi la metodologia <ArrowRight size={16} />
+                      {t("Leggi la metodologia ")}
+                      <ArrowRight size={16} />
                     </a>
                   </div>
                   {favorites.length > 0 && (
                     <section className="favorites">
-                      <h2>Le tue viste salvate</h2>
+                      <h2>{t("Le tue viste salvate")}</h2>
                       {favorites.map((f) => {
                         const v = parseSelection(f);
                         return (
                           <div key={f}>
                             <button onClick={() => update(v)}>
                               <Bookmark size={16} />
-                              {diseases[v.disease].name} ·{" "}
+                              {t(diseases[v.disease].name)} ·{" "}
                               {v.countries.join(", ")} · {v.start}–{v.end}
                             </button>
                             <button
-                              aria-label={`Elimina preferito ${diseases[v.disease].name}`}
+                              aria-label={t(
+                                "Elimina preferito {0}",
+                                t(diseases[v.disease].name),
+                              )}
                               onClick={() => {
                                 const next = favorites.filter((x) => x !== f);
                                 try {
@@ -353,12 +401,12 @@ export default function App() {
                                   setFavorites(next);
                                 } catch {
                                   setNotice(
-                                    "Impossibile aggiornare i preferiti.",
+                                    t("Impossibile aggiornare i preferiti."),
                                   );
                                 }
                               }}
                             >
-                              Elimina
+                              {t("Elimina")}
                             </button>
                           </div>
                         );
@@ -376,37 +424,41 @@ export default function App() {
                     <div>
                       <div className="eyebrow">
                         {s.page === "compare"
-                          ? "LEGGI LE DIFFERENZE"
-                          : "SEGUI GLI ANDAMENTI"}
+                          ? t("LEGGI LE DIFFERENZE")
+                          : t("SEGUI GLI ANDAMENTI")}
                       </div>
                       <h1>
                         {s.page === "compare"
-                          ? "Confronta i paesi"
-                          : "Esplora i dati"}
+                          ? t("Confronta i paesi")
+                          : t("Esplora i dati")}
                       </h1>
                       <p>
                         {s.page === "compare"
-                          ? "Lo stesso indicatore, sulla stessa linea del tempo. Fino a quattro paesi."
-                          : "Scegli un tema e osserva come cambia nel tempo."}
+                          ? t(
+                              "Lo stesso indicatore, sulla stessa linea del tempo. Fino a quattro paesi.",
+                            )
+                          : t(
+                              "Scegli un tema e osserva come cambia nel tempo.",
+                            )}
                       </p>
                     </div>
                     <div className="actions">
                       <button onClick={save}>
                         <Bookmark size={16} />
                         {favorites.includes(serialize(s))
-                          ? "Salvata"
-                          : "Salva vista"}
+                          ? t("Salvata")
+                          : t("Salva vista")}
                       </button>
                       <button onClick={share}>
                         <Link2 size={16} />
-                        Condividi
+                        {t("Condividi")}
                       </button>
                     </div>
                   </div>
                   <div
                     className="disease-tabs"
                     role="group"
-                    aria-label="Malattia"
+                    aria-label={t("Malattia")}
                   >
                     {(Object.keys(diseases) as Disease[]).map((d) => (
                       <button
@@ -414,14 +466,19 @@ export default function App() {
                         aria-pressed={s.disease === d}
                         onClick={() => update(changeDisease(s, d))}
                       >
-                        {diseases[d].name}
-                        <span>{d === "covid" ? "Storico" : "Annuale"}</span>
+                        {t(diseases[d].name)}
+                        <span>
+                          {d === "covid" ? t("Storico") : t("Annuale")}
+                        </span>
                       </button>
                     ))}
                   </div>
-                  <section className="filters" aria-label="Filtri dei dati">
+                  <section
+                    className="filters"
+                    aria-label={t("Filtri dei dati")}
+                  >
                     <label>
-                      Indicatore
+                      {t("Indicatore")}
                       <select
                         value={s.indicator}
                         onChange={(e) =>
@@ -430,14 +487,14 @@ export default function App() {
                       >
                         {indicators[s.disease].map((i) => (
                           <option value={i.id} key={i.id}>
-                            {i.name}
+                            {t(i.name)}
                           </option>
                         ))}
                       </select>
                     </label>
                     {s.page === "explore" && (
                       <label>
-                        Paese
+                        {t("Paese")}
                         <select
                           value={s.countries[0]}
                           onChange={(e) =>
@@ -446,16 +503,17 @@ export default function App() {
                         >
                           {data.manifest.countries.map((c) => (
                             <option value={c.id} key={c.id}>
-                              {c.name}
+                              {t(c.name)}
                             </option>
                           ))}
                         </select>
                       </label>
                     )}
                     <label>
-                      Dal {s.disease === "covid" ? "giorno" : "anno"}
+                      {t("Dal ")}
+                      {s.disease === "covid" ? t("giorno") : t("anno")}
                       <PeriodInput
-                        label="Inizio periodo"
+                        label={t("Inizio periodo")}
                         annual={s.disease !== "covid"}
                         min={ranges[s.disease][0]}
                         max={s.end}
@@ -466,9 +524,10 @@ export default function App() {
                       />
                     </label>
                     <label>
-                      Al {s.disease === "covid" ? "giorno" : "anno"}
+                      {t("Al ")}
+                      {s.disease === "covid" ? t("giorno") : t("anno")}
                       <PeriodInput
-                        label="Fine periodo"
+                        label={t("Fine periodo")}
                         annual={s.disease !== "covid"}
                         min={s.start}
                         max={ranges[s.disease][1]}
@@ -480,7 +539,7 @@ export default function App() {
                     </label>
                     {s.disease === "covid" && (
                       <label>
-                        Elaborazione
+                        {t("Elaborazione")}
                         <select
                           value={s.mode}
                           onChange={(e) =>
@@ -489,7 +548,7 @@ export default function App() {
                         >
                           {Object.entries(modeLabels).map(([v, n]) => (
                             <option value={v} key={v}>
-                              {n}
+                              {t(n)}
                             </option>
                           ))}
                         </select>
@@ -498,7 +557,8 @@ export default function App() {
                     {s.page === "compare" && (
                       <fieldset>
                         <legend>
-                          Paesi selezionati · {s.countries.length}/4
+                          {t("Paesi selezionati · ")}
+                          {s.countries.length}/4
                         </legend>
                         <div className="country-checks">
                           {data.manifest.countries.map((c) => (
@@ -521,7 +581,7 @@ export default function App() {
                                   })
                                 }
                               />
-                              {c.name}
+                              {t(c.name)}
                             </label>
                           ))}
                         </div>
@@ -531,10 +591,10 @@ export default function App() {
                   <div className="data-note">
                     <ShieldCheck size={16} />
                     <span>
-                      {indicator.nature} · {indicator.dimensions}.{" "}
+                      {t(indicator.nature)} · {t(indicator.dimensions)}.{" "}
                       {s.disease === "covid"
-                        ? "Archivio concluso il 9 marzo 2023."
-                        : "Le stime non sono conteggi di casi segnalati."}
+                        ? t("Archivio concluso il 9 marzo 2023.")
+                        : t("Le stime non sono conteggi di casi segnalati.")}
                     </span>
                   </div>
                   <div className="stats-grid">
@@ -548,20 +608,23 @@ export default function App() {
                           style={{ borderTopColor: colors[index] }}
                         >
                           <div>
-                            {c.name}
-                            <span>{indicator.nature}</span>
+                            {t(c.name)}
+                            <span>{t(indicator.nature)}</span>
                           </div>
                           <strong>{formatValue(last?.value)}</strong>
                           <p>
-                            {indicator.unit}
+                            {t(indicator.unit)}
                             {s.disease === "covid" && s.mode === "average"
-                              ? " / giorno"
+                              ? t(" / giorno")
                               : ""}
                           </p>
                           <small>
                             {last
-                              ? `Ultima osservazione selezionata · ${formatDate(last.date)}`
-                              : "Nessuna osservazione nel periodo"}
+                              ? t(
+                                  "Ultima osservazione selezionata · {0}",
+                                  formatDate(last.date),
+                                )
+                              : t("Nessuna osservazione nel periodo")}
                           </small>
                         </article>
                       );
@@ -582,30 +645,32 @@ export default function App() {
                   <section className="table-panel">
                     <div className="chart-heading">
                       <div>
-                        <h2>I dati, nel dettaglio</h2>
+                        <h2>{t("I dati, nel dettaglio")}</h2>
                         <p>
-                          Stessi filtri del grafico · {dates.length}{" "}
-                          osservazioni per serie
+                          {t("Stessi filtri del grafico · ")}
+                          {dates.length} {t("osservazioni per serie")}
                         </p>
                       </div>
-                      <span className="tag">{indicator.frequency}</span>
+                      <span className="tag">{t(indicator.frequency)}</span>
                     </div>
                     <div className="table-scroll">
                       <table>
                         <caption>
-                          {indicator.name} · {indicator.unit}. ND = non
-                          disponibile. Limiti di incertezza tra parentesi.
+                          {t(indicator.name)} · {t(indicator.unit)}
+                          {t(
+                            ". ND = non disponibile. Limiti di incertezza tra parentesi.",
+                          )}
                         </caption>
                         <thead>
                           <tr>
                             <th scope="col">
                               {s.mode === "weekly" && s.disease === "covid"
-                                ? "Settimana dal lunedì"
-                                : "Osservazione"}
+                                ? t("Settimana dal lunedì")
+                                : t("Osservazione")}
                             </th>
                             {series.map((c) => (
                               <th scope="col" key={c.id}>
-                                {c.name}
+                                {t(c.name)}
                               </th>
                             ))}
                           </tr>
@@ -625,7 +690,7 @@ export default function App() {
                                   return (
                                     <td key={c.id}>
                                       {p?.value == null
-                                        ? "ND"
+                                        ? t("ND")
                                         : formatValue(p.value)}
                                       {p?.low != null && p.high != null && (
                                         <small className="bounds">
@@ -635,10 +700,14 @@ export default function App() {
                                         </small>
                                       )}
                                       {p?.partial && (
-                                        <span className="flag"> parziale</span>
+                                        <span className="flag">
+                                          {t(" parziale")}
+                                        </span>
                                       )}
                                       {p?.correction && (
-                                        <span className="flag"> rettifica</span>
+                                        <span className="flag">
+                                          {t(" rettifica")}
+                                        </span>
                                       )}
                                     </td>
                                   );
@@ -650,22 +719,23 @@ export default function App() {
                     </div>
                     <div className="pagination">
                       <span>
-                        Pagina {tablePage + 1} di{" "}
-                        {Math.max(1, Math.ceil(dates.length / 12))} · più
-                        recenti prima
+                        {t("Pagina ")}
+                        {tablePage + 1}
+                        {t(" di")} {Math.max(1, Math.ceil(dates.length / 12))}
+                        {t(" · più recenti prima")}
                       </span>
                       <div>
                         <button
                           disabled={tablePage === 0}
                           onClick={() => setTablePage(tablePage - 1)}
                         >
-                          Precedente
+                          {t("Precedente")}
                         </button>
                         <button
                           disabled={(tablePage + 1) * 12 >= dates.length}
                           onClick={() => setTablePage(tablePage + 1)}
                         >
-                          Successiva
+                          {t("Successiva")}
                         </button>
                       </div>
                     </div>
@@ -687,9 +757,9 @@ export default function App() {
       <footer>
         <div>
           <span className="footer-brand">Health Atlas.</span>
-          <span>Una prospettiva sui dati di salute pubblica.</span>
+          <span>{t("Una prospettiva sui dati di salute pubblica.")}</span>
         </div>
-        <span>Progetto di Federico Santorsola</span>
+        <span>{t("Progetto di Federico Santorsola")}</span>
       </footer>
     </>
   );

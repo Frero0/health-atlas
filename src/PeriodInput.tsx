@@ -1,3 +1,4 @@
+import { t } from "./i18n";
 import { useEffect, useState } from "react";
 export default function PeriodInput({
   value,
@@ -51,7 +52,8 @@ export default function PeriodInput({
       />
       {invalid && (
         <small className="input-error">
-          Intervallo valido: {min} – {max}
+          {t("Intervallo valido: ")}
+          {min} – {max}
         </small>
       )}
     </>

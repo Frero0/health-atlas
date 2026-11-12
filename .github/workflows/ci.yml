@@ -1,4 +1,4 @@
-name: Verifica Health Atlas
+name: Health Atlas checks
 on: [push, pull_request]
 permissions:
   contents: read

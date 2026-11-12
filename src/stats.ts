@@ -1,3 +1,4 @@
+import { translate } from "./i18n";
 import { indicators } from "./model";
 import type { Data, Point, Selection, Mode } from "./model";
 export function differences(points: Point[]): Point[] {
@@ -85,6 +86,7 @@ export function exportCSV(
   acquired: string,
 ): string {
   const quote = (v: unknown) => '"' + String(v ?? "").replace(/"/g, '""') + '"';
+  const tr = (key: string) => translate(key, s.language);
   const metadata = indicators[s.disease].find((i) => i.id === s.indicator)!;
   const rows: unknown[][] = [
     [
@@ -103,26 +105,26 @@ export function exportCSV(
       "fonte",
       "url_fonte",
       "dimensioni",
-    ],
+    ].map(tr),
   ];
   for (const c of series)
     for (const p of c.points)
       rows.push([
-        c.name,
+        tr(c.name),
         c.id,
         p.date,
         p.value,
         p.low,
         p.high,
-        unit,
+        tr(unit),
         s.indicator,
-        s.disease === "covid" ? s.mode : "annuale",
-        p.partial ? "sì" : "",
-        p.correction ? "sì" : "",
+        s.disease === "covid" ? s.mode : tr("annuale"),
+        p.partial ? tr("sì") : "",
+        p.correction ? tr("sì") : "",
         acquired,
-        metadata.source,
+        tr(metadata.source),
         metadata.url,
-        metadata.dimensions,
+        tr(metadata.dimensions),
       ]);
   return "\uFEFF" + rows.map((r) => r.map(quote).join(";")).join("\r\n");
 }

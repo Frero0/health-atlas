@@ -1,3 +1,4 @@
+import { locale, t } from "./i18n";
 export type Disease = "covid" | "diabetes" | "tb";
 export type Mode = "cumulative" | "daily" | "weekly" | "average";
 export type Page = "overview" | "explore" | "compare" | "sources";
@@ -10,6 +11,7 @@ export interface Point {
   correction?: boolean;
 }
 export interface Selection {
+  language: "en" | "it";
   page: Page;
   disease: Disease;
   indicator: string;
@@ -137,12 +139,15 @@ export const modeLabels: Record<Mode, string> = {
 };
 export const formatValue = (v: number | null | undefined) =>
   v == null
-    ? "Non disponibile"
-    : v.toLocaleString("it-IT", { maximumFractionDigits: 2 });
+    ? t("Non disponibile")
+    : v.toLocaleString(locale(), {
+        maximumFractionDigits: 2,
+        useGrouping: true,
+      });
 export const formatDate = (date: string) =>
   date.length === 4
     ? date
-    : new Date(date + "T12:00:00Z").toLocaleDateString("it-IT", {
+    : new Date(date + "T12:00:00Z").toLocaleDateString(locale(), {
         day: "numeric",
         month: "short",
         year: "numeric",
