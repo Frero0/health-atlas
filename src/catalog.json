@@ -1,0 +1,90 @@
+{
+  "countries": [
+    {
+      "id": "ITA",
+      "name": "Italia",
+      "jhu": "Italy",
+      "kind": "Paese"
+    },
+    {
+      "id": "FRA",
+      "name": "Francia",
+      "jhu": "France",
+      "kind": "Paese"
+    },
+    {
+      "id": "DEU",
+      "name": "Germania",
+      "jhu": "Germany",
+      "kind": "Paese"
+    },
+    {
+      "id": "ESP",
+      "name": "Spagna",
+      "jhu": "Spain",
+      "kind": "Paese"
+    },
+    {
+      "id": "PRT",
+      "name": "Portogallo",
+      "jhu": "Portugal",
+      "kind": "Paese"
+    },
+    {
+      "id": "SWE",
+      "name": "Svezia",
+      "jhu": "Sweden",
+      "kind": "Paese"
+    },
+    {
+      "id": "USA",
+      "name": "Stati Uniti",
+      "jhu": "US",
+      "kind": "Paese"
+    },
+    {
+      "id": "BRA",
+      "name": "Brasile",
+      "jhu": "Brazil",
+      "kind": "Paese"
+    },
+    {
+      "id": "CAN",
+      "name": "Canada",
+      "jhu": "Canada",
+      "kind": "Paese"
+    },
+    {
+      "id": "ZAF",
+      "name": "Sudafrica",
+      "jhu": "South Africa",
+      "kind": "Paese"
+    },
+    {
+      "id": "JPN",
+      "name": "Giappone",
+      "jhu": "Japan",
+      "kind": "Paese"
+    },
+    {
+      "id": "AUS",
+      "name": "Australia",
+      "jhu": "Australia",
+      "kind": "Paese"
+    }
+  ],
+  "periods": {
+    "covid": [
+      "2020-01-22",
+      "2023-03-09"
+    ],
+    "diabetes": [
+      "1990",
+      "2022"
+    ],
+    "tb": [
+      "2000",
+      "2025"
+    ]
+  }
+}

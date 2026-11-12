@@ -1,0 +1,113 @@
+{
+  "acquired": "2026-11-12",
+  "countries": [
+    {
+      "id": "ITA",
+      "name": "Italia",
+      "jhu": "Italy",
+      "kind": "Paese"
+    },
+    {
+      "id": "FRA",
+      "name": "Francia",
+      "jhu": "France",
+      "kind": "Paese"
+    },
+    {
+      "id": "DEU",
+      "name": "Germania",
+      "jhu": "Germany",
+      "kind": "Paese"
+    },
+    {
+      "id": "ESP",
+      "name": "Spagna",
+      "jhu": "Spain",
+      "kind": "Paese"
+    },
+    {
+      "id": "PRT",
+      "name": "Portogallo",
+      "jhu": "Portugal",
+      "kind": "Paese"
+    },
+    {
+      "id": "SWE",
+      "name": "Svezia",
+      "jhu": "Sweden",
+      "kind": "Paese"
+    },
+    {
+      "id": "USA",
+      "name": "Stati Uniti",
+      "jhu": "US",
+      "kind": "Paese"
+    },
+    {
+      "id": "BRA",
+      "name": "Brasile",
+      "jhu": "Brazil",
+      "kind": "Paese"
+    },
+    {
+      "id": "CAN",
+      "name": "Canada",
+      "jhu": "Canada",
+      "kind": "Paese"
+    },
+    {
+      "id": "ZAF",
+      "name": "Sudafrica",
+      "jhu": "South Africa",
+      "kind": "Paese"
+    },
+    {
+      "id": "JPN",
+      "name": "Giappone",
+      "jhu": "Japan",
+      "kind": "Paese"
+    },
+    {
+      "id": "AUS",
+      "name": "Australia",
+      "jhu": "Australia",
+      "kind": "Paese"
+    }
+  ],
+  "sources": [
+    {
+      "url": "https://raw.githubusercontent.com/CSSEGISandData/COVID-19/master/csse_covid_19_data/csse_covid_19_time_series/time_series_covid19_confirmed_global.csv",
+      "sha256": "e6234a59eec4359d2577358b5220e1a7e3da74c162913cdb7d882db1413f98c2",
+      "file": "health-confirmed.csv"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/CSSEGISandData/COVID-19/master/csse_covid_19_data/csse_covid_19_time_series/time_series_covid19_deaths_global.csv",
+      "sha256": "4e87757a3e059c45650a1e1856614f8e339ee3c70653c378a7ba6f7b0ee8c72e",
+      "file": "health-deaths.csv"
+    },
+    {
+      "url": "https://ghoapi.azureedge.net/api/NCD_DIABETES_PREVALENCE_AGESTD?$filter=Dim1%20eq%20%27SEX_BTSX%27",
+      "sha256": "d1940318c7d492401863d461b140aa66efd1415c8a1c15500f784e229eb378e6",
+      "file": "health-diabetes-all.json"
+    },
+    {
+      "url": "https://ghoapi.azureedge.net/api/MDG_0000000020",
+      "sha256": "ad8a3f0bed204a51b804e3082fcf8e56dc1f38d3c07405ffda567cc434c3ab97",
+      "file": "health-tb-all.json"
+    }
+  ],
+  "periods": {
+    "covid": [
+      "2020-01-22",
+      "2023-03-09"
+    ],
+    "diabetes": [
+      "1990",
+      "2022"
+    ],
+    "tb": [
+      "2000",
+      "2025"
+    ]
+  }
+}
